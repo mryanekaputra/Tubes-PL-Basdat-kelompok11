@@ -2,7 +2,10 @@
 declare(strict_types=1);
 
 define('APP_NAME', 'Sistem Informasi Dagri HMSI ITK');
-define('BASE_URL', '/Tubes%20PL%26Basdat/public');
+$baseUrl = PHP_SAPI === 'cli'
+    ? '/Tubes-PL-Basdat-kelompok11/public'
+    : rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
+define('BASE_URL', $baseUrl);
 define('DB_HOST', '127.0.0.1');
 define('DB_NAME', 'db_dagri_hmsi');
 define('DB_USER', 'root');
