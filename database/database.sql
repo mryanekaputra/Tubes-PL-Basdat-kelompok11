@@ -49,7 +49,7 @@ CREATE TABLE detail_pengurus_proker (
   id_detail INT AUTO_INCREMENT PRIMARY KEY,
   id_pengurus INT NOT NULL,
   id_proker INT NOT NULL,
-  jobdesk VARCHAR(150) NOT NULL,
+  jobdesk VARCHAR(150) NOT NULL DEFAULT 'Penanggung Jawab',
   UNIQUE KEY uq_pengurus_proker (id_pengurus, id_proker),
   CONSTRAINT fk_detail_pengurus FOREIGN KEY (id_pengurus) REFERENCES pengurus(id_pengurus)
     ON UPDATE CASCADE ON DELETE CASCADE,

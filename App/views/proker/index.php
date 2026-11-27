@@ -41,26 +41,33 @@
     <label class="full">Konsep Kegiatan
       <textarea name="konsep_kegiatan"><?= $this->e($editProker['konsep_kegiatan'] ?? '') ?></textarea>
     </label>
-    <div class="full"><strong>Penanggung Jawab / Jobdesk (opsional)</strong></div>
-    <?php
-      $slotCount = max(2, count($editAssignments));
-      for ($i = 0; $i < $slotCount; $i++):
-        $assigned = $editAssignments[$i] ?? null;
-    ?>
-      <label>Pengurus
-        <select name="pengurus[]">
-          <option value="">Pilih pengurus</option>
-          <?php foreach ($pengurus as $p): ?>
-            <option value="<?= (int)$p['id_pengurus'] ?>" <?= ((string)($assigned['id_pengurus'] ?? '') === (string)$p['id_pengurus']) ? 'selected' : '' ?>>
-              <?= $this->e($p['nama_pengurus']) ?>
-            </option>
-          <?php endforeach; ?>
-        </select>
-      </label>
-      <label>Jobdesk
-        <input name="jobdesk[]" value="<?= $this->e($assigned['jobdesk'] ?? '') ?>">
-      </label>
-    <?php endfor; ?>
+
+    <div class="full pj-section">
+      <div class="pj-header">
+        <strong>Penanggung Jawab (opsional)</strong>
+        <button type="button" class="btn small secondary" id="btn-tambah-pj">+ Tambah Penanggung Jawab</button>
+      </div>
+      <div id="pj-list" class="pj-list">
+        <?php
+          $slotCount = max(1, count($editAssignments));
+          for ($i = 0; $i < $slotCount; $i++):
+            $assigned = $editAssignments[$i] ?? null;
+        ?>
+          <div class="pj-row">
+            <select name="pengurus[]">
+              <option value="">Pilih penanggung jawab</option>
+              <?php foreach ($pengurus as $p): ?>
+                <option value="<?= (int)$p['id_pengurus'] ?>" <?= ((string)($assigned['id_pengurus'] ?? '') === (string)$p['id_pengurus']) ? 'selected' : '' ?>>
+                  <?= $this->e($p['nama_pengurus']) ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
+            <button type="button" class="btn small danger btn-hapus-pj">Hapus</button>
+          </div>
+        <?php endfor; ?>
+      </div>
+    </div>
+
     <div class="full form-actions">
       <button class="btn"><?= $editProker ? 'Simpan Perubahan' : 'Simpan Program Kerja' ?></button>
       <?php if ($editProker): ?>
@@ -69,6 +76,42 @@
     </div>
   </form>
 </section>
+
+<template id="pj-row-template">
+  <div class="pj-row">
+    <select name="pengurus[]">
+      <option value="">Pilih penanggung jawab</option>
+      <?php foreach ($pengurus as $p): ?>
+        <option value="<?= (int)$p['id_pengurus'] ?>"><?= $this->e($p['nama_pengurus']) ?></option>
+      <?php endforeach; ?>
+    </select>
+    <button type="button" class="btn small danger btn-hapus-pj">Hapus</button>
+  </div>
+</template>
+
+<script>
+(function () {
+  var list = document.getElementById('pj-list');
+  var addBtn = document.getElementById('btn-tambah-pj');
+  var tpl = document.getElementById('pj-row-template');
+  if (!list || !addBtn || !tpl) return;
+
+  addBtn.addEventListener('click', function () {
+    list.appendChild(tpl.content.cloneNode(true));
+  });
+
+  list.addEventListener('click', function (e) {
+    if (!e.target.classList.contains('btn-hapus-pj')) return;
+    var rows = list.querySelectorAll('.pj-row');
+    var row = e.target.closest('.pj-row');
+    if (rows.length > 1) {
+      row.remove();
+    } else {
+      row.querySelector('select').value = '';
+    }
+  });
+})();
+</script>
 <?php endif; ?>
 
 <h2>Daftar Program Kerja</h2>
@@ -106,7 +149,7 @@
             <?php if ($assignments): ?>
               <ul class="compact-list">
                 <?php foreach ($assignments as $a): ?>
-                  <li><?= $this->e($a['nama_pengurus']) ?> <span class="muted">(<?= $this->e($a['jobdesk']) ?>)</span></li>
+                  <li><?= $this->e($a['nama_pengurus']) ?></li>
                 <?php endforeach; ?>
               </ul>
             <?php else: ?>

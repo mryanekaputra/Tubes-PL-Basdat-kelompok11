@@ -2,21 +2,19 @@
 class ProkerController extends BaseController {
     private function saveAssignments(int $idProker): void {
         $ids = $_POST['pengurus'] ?? [];
-        $jobs = $_POST['jobdesk'] ?? [];
-        if (!is_array($ids) || !is_array($jobs)) {
+        if (!is_array($ids)) {
             return;
         }
         $seen = [];
         $detailModel = new DetailPengurusProker();
-        foreach ($ids as $i => $pid) {
+        foreach ($ids as $pid) {
             $pengurusId = (int)$pid;
-            $job = trim((string)($jobs[$i] ?? ''));
-            if ($pengurusId > 0 && $job !== '' && !isset($seen[$pengurusId])) {
+            if ($pengurusId > 0 && !isset($seen[$pengurusId])) {
                 $seen[$pengurusId] = true;
                 $detailModel->create([
                     'id_pengurus' => $pengurusId,
                     'id_proker' => $idProker,
-                    'jobdesk' => $job,
+                    'jobdesk' => 'Penanggung Jawab',
                 ]);
             }
         }
