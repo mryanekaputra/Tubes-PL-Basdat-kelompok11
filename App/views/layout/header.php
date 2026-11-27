@@ -1,14 +1,41 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= htmlspecialchars(($title ?? APP_NAME).' | '.APP_NAME) ?></title>
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css"></head><body>
-<header class="topbar"><a class="brand" href="<?= BASE_URL ?>/index.php?url=dashboard/index"><?= APP_NAME ?></a>
-<?php if (!empty($_SESSION['user'])): ?><div class="user"> <?= htmlspecialchars($_SESSION['user']['nama']) ?> · Akun Bersama Dagri <a href="<?= BASE_URL ?>/index.php?url=auth/logout">Logout</a></div><?php endif; ?></header>
-<?php if (!empty($_SESSION['user'])): ?><nav class="nav">
-<a href="<?= BASE_URL ?>/index.php?url=dashboard/index">Dashboard</a>
-<a href="<?= BASE_URL ?>/index.php?url=proker/index">Program Kerja</a>
-<a href="<?= BASE_URL ?>/index.php?url=dokumen/index">Arsip Dokumen</a>
-<a href="<?= BASE_URL ?>/index.php?url=rapat/index">Rapat</a>
-<a href="<?= BASE_URL ?>/index.php?url=divisi/index">Divisi</a><a href="<?= BASE_URL ?>/index.php?url=pengurus/index">Pengurus</a>
-</nav><?php endif; ?><main class="container">
-<?php if (!empty($_SESSION['flash'])): ?><div class="alert"><?= htmlspecialchars($_SESSION['flash']); unset($_SESSION['flash']); ?></div><?php endif; ?>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><?= htmlspecialchars(($title ?? APP_NAME) . ' | ' . APP_NAME) ?></title>
+  <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="<?= BASE_URL ?>/index.php?url=<?= !empty($_SESSION['user']) ? urlencode($this->homeRoute()) : 'auth/login' ?>"><?= APP_NAME ?></a>
+  <?php if (!empty($_SESSION['user'])): ?>
+    <div class="user">
+      <?= $this->e($_SESSION['user']['nama']) ?>
+      <span class="role-badge role-<?= $this->e($this->userRole()) ?>"><?= $this->e($this->roleLabel()) ?></span>
+      <a href="<?= BASE_URL ?>/index.php?url=auth/logout">Logout</a>
+    </div>
+  <?php endif; ?>
+</header>
+<?php if (!empty($_SESSION['user'])):
+  $currentUrl = trim($_GET['url'] ?? 'dashboard/index', '/');
+  $activeSection = explode('/', $currentUrl)[0] ?? 'dashboard';
+?>
+<nav class="nav">
+  <?php if ($this->hasRole(['kepala_departemen', 'kepala_divisi'])): ?>
+    <a class="<?= $activeSection === 'dashboard' ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php?url=dashboard/index">Dashboard</a>
+  <?php endif; ?>
+  <a class="<?= $activeSection === 'proker' ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php?url=proker/index">Program Kerja</a>
+  <a class="<?= $activeSection === 'dokumen' ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php?url=dokumen/index">Arsip Dokumen</a>
+  <?php if ($this->hasRole(['kepala_departemen', 'kepala_divisi'])): ?>
+    <a class="<?= $activeSection === 'rapat' ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php?url=rapat/index">Rapat</a>
+  <?php endif; ?>
+  <?php if ($this->hasRole(['kepala_departemen'])): ?>
+    <a class="<?= ($activeSection === 'pengurus' || $activeSection === 'divisi') ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php?url=pengurus/index">Pengurus &amp; Divisi</a>
+  <?php endif; ?>
+</nav>
+<?php endif; ?>
+<main class="container">
+<?php if (!empty($_SESSION['flash'])): ?>
+  <div class="alert"><?= $this->e($_SESSION['flash']); unset($_SESSION['flash']); ?></div>
+<?php endif; ?>

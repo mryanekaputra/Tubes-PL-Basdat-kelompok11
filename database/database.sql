@@ -25,6 +25,7 @@ CREATE TABLE users (
   id_pengurus INT NOT NULL UNIQUE,
   username VARCHAR(60) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
+  role ENUM('kepala_departemen','kepala_divisi','pengurus') NOT NULL DEFAULT 'pengurus',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_users_pengurus FOREIGN KEY (id_pengurus) REFERENCES pengurus(id_pengurus)
     ON UPDATE CASCADE ON DELETE CASCADE
