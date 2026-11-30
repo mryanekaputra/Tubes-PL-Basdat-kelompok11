@@ -88,4 +88,9 @@ INSERT IGNORE INTO divisi (nama_divisi, fokus_kegiatan) VALUES
 ('Hubungan Internal','Menjaga hubungan internal'),
 ('Kajian Internal','Kajian dan pengembangan internal');
 
+INSERT IGNORE INTO pengurus (id_pengurus, nama_pengurus, nim, jabatan, status_aktif) VALUES
+(1, 'Super Admin', '00000000', 'Kepala Departemen', 'Aktif');
+
+INSERT IGNORE INTO users (id_user, id_pengurus, username, password_hash, role) VALUES
+(1, 1, 'super admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'kepala_departemen');
 
