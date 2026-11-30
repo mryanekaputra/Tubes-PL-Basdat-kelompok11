@@ -87,3 +87,5 @@ INSERT IGNORE INTO divisi (nama_divisi, fokus_kegiatan) VALUES
 ('Harmonisasi Internal','Membangun keharmonisan anggota'),
 ('Hubungan Internal','Menjaga hubungan internal'),
 ('Kajian Internal','Kajian dan pengembangan internal');
+
+
