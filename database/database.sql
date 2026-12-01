@@ -103,3 +103,4 @@ WHERE nim = '10251089'
 AND NOT EXISTS (
   SELECT 1 FROM users WHERE username = 'Super Admin'
 );
+
