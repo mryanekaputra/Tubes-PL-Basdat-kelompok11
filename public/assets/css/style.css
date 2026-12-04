@@ -602,3 +602,295 @@ input:not(:placeholder-shown):invalid {
         max-width: none;
     }
 }
+
+/* =========================================================
+   HMSI x DAGRI — VISUAL THEME OVERRIDES
+   Perubahan hanya pada styling; struktur dan logika PHP tetap.
+   ========================================================= */
+:root {
+    --hmsi-blue: #2856a3;
+    --hmsi-blue-dark: #1d3f7c;
+    --hmsi-blue-soft: #eaf0fb;
+    --dagri-rose: #d99a9a;
+    --dagri-rose-dark: #bd777d;
+    --dagri-pink: #f7e5e5;
+    --page-bg: #f7f8fc;
+    --surface: #ffffff;
+    --ink: #202b40;
+    --muted: #738096;
+    --line: #e7eaf1;
+    --shadow: 0 10px 30px rgba(31, 54, 91, .07);
+}
+
+html { min-height: 100%; }
+body {
+    min-height: 100vh;
+    background: var(--page-bg);
+    color: var(--ink);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Sidebar dibuat dari elemen nav yang sudah tersedia di header.php. */
+.nav {
+    position: fixed;
+    z-index: 1000;
+    inset: 0 auto 0 0;
+    width: 258px;
+    min-height: 100vh;
+    padding: 20px 15px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    overflow-y: auto;
+    background: linear-gradient(180deg, var(--hmsi-blue) 0%, var(--hmsi-blue-dark) 100%);
+    border: 0;
+    box-shadow: 8px 0 28px rgba(27, 54, 100, .10);
+}
+.nav::before {
+    content: "";
+    display: block;
+    flex: 0 0 88px;
+    width: 100%;
+    margin: 0 0 22px;
+    background-image: url("../img/logo-hmsi.png"), url("../img/logo-dagri.png");
+    background-repeat: no-repeat, no-repeat;
+    background-position: 18px center, 104px center;
+    background-size: 66px 66px, 66px 66px;
+    border-bottom: 1px solid rgba(255,255,255,.2);
+}
+.nav a {
+    display: flex;
+    align-items: center;
+    min-height: 45px;
+    padding: 11px 14px;
+    color: rgba(255,255,255,.84);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 0;
+    border-radius: 10px;
+    transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+.nav a:hover {
+    color: #fff;
+    background: rgba(255,255,255,.13);
+    transform: translateX(2px);
+}
+.nav a.active {
+    color: var(--hmsi-blue-dark);
+    background: #fff;
+    border: 0;
+    box-shadow: 0 5px 14px rgba(10, 31, 68, .13);
+}
+
+.topbar {
+    min-height: 76px;
+    margin-left: 258px;
+    padding: 15px 34px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    background: rgba(255,255,255,.96);
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+}
+.brand {
+    color: var(--hmsi-blue-dark);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -.25px;
+}
+.user {
+    color: #4d5a70;
+    font-size: 13px;
+    gap: 12px;
+}
+.user a {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0 0 4px;
+    padding: 7px 12px;
+    color: var(--dagri-rose-dark);
+    font-weight: 700;
+    text-decoration: none;
+    background: var(--dagri-pink);
+    border-radius: 8px;
+}
+.user a:hover { background: #f1d5d7; }
+.role-badge { padding: 4px 10px; font-size: 11px; }
+.role-kepala_departemen { background: #f8e4bd; color: #81551b; }
+.role-kepala_divisi { background: var(--hmsi-blue-soft); color: var(--hmsi-blue-dark); }
+.role-pengurus { background: #f2e8eb; color: #80545e; }
+
+.container {
+    width: auto;
+    max-width: none;
+    min-height: calc(100vh - 145px);
+    margin: 30px 36px 36px 294px;
+}
+.footer {
+    margin-left: 258px;
+    padding: 22px 30px;
+    color: #8a93a4;
+    border-top: 1px solid var(--line);
+    background: #fff;
+    font-size: 12px;
+}
+
+h1, h2, h3 { color: #243b63; letter-spacing: -.25px; }
+h1 { font-size: clamp(24px, 2.2vw, 30px); font-weight: 800; }
+h2 { font-size: 18px; font-weight: 750; }
+.card, .stat {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+.card { padding: 23px; margin: 18px 0; }
+.card h2 { margin-top: 0; }
+.split-cards { gap: 20px; }
+.split-cards .card { margin: 10px 0; }
+
+input, select, textarea {
+    min-height: 42px;
+    padding: 10px 12px;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid #dce2ec;
+    border-radius: 9px;
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+textarea { min-height: 92px; }
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--hmsi-blue);
+    box-shadow: 0 0 0 3px rgba(40,86,163,.12);
+}
+.form-grid { gap: 16px; }
+.form-grid label, .login label { color: #46536a; font-size: 13px; }
+
+.btn {
+    padding: 10px 16px;
+    color: #fff;
+    background: var(--hmsi-blue);
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 3px 8px rgba(40,86,163,.13);
+    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+.btn:hover { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 6px 14px rgba(40,86,163,.18); }
+.btn.small { padding: 7px 11px; border-radius: 8px; }
+.btn.secondary { color: var(--hmsi-blue-dark); background: var(--hmsi-blue-soft); box-shadow: none; }
+.btn.danger, .danger { color: #fff; background: #bd5962; }
+.link-btn { color: var(--hmsi-blue); }
+.danger-text { color: #b34f5a; }
+
+.table-wrap {
+    margin: 14px 0 25px;
+    overflow: auto;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    box-shadow: 0 5px 18px rgba(31,54,91,.04);
+}
+table { min-width: 700px; }
+th, td { padding: 13px 15px; border-bottom: 1px solid #edf0f5; }
+th {
+    position: sticky;
+    top: 0;
+    color: #344d78;
+    background: #f0f4fb;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .2px;
+}
+tbody tr:hover { background: #fafbfe; }
+
+.stats { gap: 16px; margin: 22px 0; }
+.stat { padding: 20px; gap: 7px; border-top: 3px solid var(--dagri-rose); }
+.stat strong { color: var(--hmsi-blue); font-size: 31px; font-weight: 800; }
+.pill { color: var(--hmsi-blue-dark); background: var(--hmsi-blue-soft); font-weight: 650; }
+.pill-muted { color: #64748b; background: #f1f3f7; }
+.pill-draft { color: #94621d; background: #fff2d9; }
+.pill-final { color: #26724c; background: #e1f4e9; }
+.pill-warn { color: #a44851; background: #fbe7e8; }
+.alert { padding: 13px 16px; color: #805b20; background: #fff4df; border: 1px solid #f4e3bd; border-radius: 10px; }
+.alert.error { color: #963f48; background: #fff0f0; border-color: #f4d6d8; }
+.period-banner { color: #344d78; background: linear-gradient(100deg, #edf3fc, #fbefef); border: 1px solid #e5e8f2; border-radius: 12px; }
+.page-head { margin-bottom: 20px; }
+.section-header { margin-bottom: 12px; }
+.dashboard-section { margin-top: 30px; }
+.menu-grid { gap: 16px; }
+.menu-card { min-height: 175px; }
+.menu-card h3 { color: var(--hmsi-blue-dark); }
+.muted { color: var(--muted); }
+
+/* Login tetap memakai markup dan form yang sama. */
+body:has(.login) { background: linear-gradient(135deg, #edf2fb 0%, #fff8f8 100%); }
+body:has(.login) .topbar { margin-left: 0; min-height: 68px; padding-inline: max(5%, calc((100% - 1100px)/2)); }
+body:has(.login) .container { max-width: 470px; margin: 58px auto; min-height: auto; }
+.login {
+    max-width: 470px;
+    margin: 0 auto;
+    padding: 34px;
+    border-radius: 18px;
+    box-shadow: 0 18px 55px rgba(39,65,112,.12);
+}
+.login::before {
+    content: "";
+    display: block;
+    height: 88px;
+    margin: 0 auto 20px;
+    background: url("../img/logo-hmsi.png") no-repeat 38% center / 78px 78px,
+                url("../img/logo-dagri.png") no-repeat 62% center / 78px 78px;
+}
+.login h1 { text-align: center; font-size: 25px; }
+.login > p { margin: 8px 0 24px; color: var(--muted); text-align: center; }
+.login form { gap: 17px; }
+.login .btn { width: 100%; min-height: 44px; margin-top: 4px; }
+
+@media (max-width: 900px) {
+    .nav { width: 220px; }
+    .topbar { margin-left: 220px; padding-inline: 22px; }
+    .container { margin-left: 244px; margin-right: 22px; }
+    .footer { margin-left: 220px; }
+}
+@media (max-width: 680px) {
+    .nav {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        min-height: auto;
+        padding: 10px 12px 13px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+        border-radius: 0;
+    }
+    .nav::before {
+        flex: 0 0 100%;
+        height: 65px;
+        margin: 0 0 4px;
+        background-position: 8px center, 83px center;
+        background-size: 52px 52px, 52px 52px;
+    }
+    .nav a { min-height: 38px; padding: 8px 10px; font-size: 12px; }
+    .topbar { margin-left: 0; min-height: 65px; padding: 12px 16px; }
+    .user { gap: 7px; }
+    .container { margin: 22px 14px 28px; min-height: 60vh; }
+    .footer { margin-left: 0; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card { padding: 17px; }
+    body:has(.login) .container { margin: 30px 14px; }
+    .login { padding: 25px 20px; }
+}
+@media (max-width: 420px) {
+    .stats { grid-template-columns: 1fr; }
+    .topbar { align-items: flex-start; flex-direction: column; gap: 8px; }
+}
