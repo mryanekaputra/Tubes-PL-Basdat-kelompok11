@@ -22,6 +22,12 @@
   $activeSection = explode('/', $currentUrl)[0] ?? 'dashboard';
 ?>
 <nav class="nav">
+  <div class="sidebar-logos">
+    <div class="logo-hmsi-bg">
+      <img src="<?= BASE_URL ?>/assets/img/logo-hmsi.png" alt="Logo HMSI">
+    </div>
+    <img class="logo-dagri" src="<?= BASE_URL ?>/assets/img/logo-dagri.png" alt="Logo DAGRI">
+  </div>
   <a class="<?= $activeSection === 'dashboard' ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php?url=dashboard/index">Dashboard</a>
   <a class="<?= $activeSection === 'proker' ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php?url=proker/index">Program Kerja</a>
   <a class="<?= $activeSection === 'dokumen' ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php?url=dokumen/index">Arsip Dokumen</a>
