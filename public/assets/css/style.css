@@ -603,10 +603,7 @@ input:not(:placeholder-shown):invalid {
     }
 }
 
-/* =========================================================
-   HMSI x DAGRI — VISUAL THEME OVERRIDES
-   Perubahan hanya pada styling; struktur dan logika PHP tetap.
-   ========================================================= */
+
 :root {
     --hmsi-blue: #2856a3;
     --hmsi-blue-dark: #1d3f7c;
@@ -632,7 +629,6 @@ body {
     line-height: 1.6;
 }
 
-/* Sidebar dibuat dari elemen nav yang sudah tersedia di header.php. */
 .nav {
     position: fixed;
     z-index: 1000;
@@ -831,7 +827,7 @@ tbody tr:hover { background: #fafbfe; }
 .menu-card h3 { color: var(--hmsi-blue-dark); }
 .muted { color: var(--muted); }
 
-/* Login tetap memakai markup dan form yang sama. */
+
 body:has(.login) { background: linear-gradient(135deg, #edf2fb 0%, #fff8f8 100%); }
 body:has(.login) .topbar { margin-left: 0; min-height: 68px; padding-inline: max(5%, calc((100% - 1100px)/2)); }
 body:has(.login) .container { max-width: 470px; margin: 58px auto; min-height: auto; }
@@ -968,20 +964,6 @@ body:has(.login) .footer {
 }
 
 .logo-hmsi-bg {
-    width: 66px;
-    height: 66px;
-    padding: 9px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 66px;
-    overflow: hidden;
-    background: #fff;
-    border-radius: 15px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, .12);
-}
-
-.logo-dagri-bg {
     width: 66px;
     height: 66px;
     padding: 9px;
