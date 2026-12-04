@@ -1,6 +1,6 @@
 <h1>Arsip Dokumen Kegiatan</h1>
 <?php if (!$canManage): ?>
-  <p class="muted">Mode baca saja: Anda dapat mencari dan membuka tautan arsip dokumen kegiatan.</p>
+  <p class="muted">Mode baca saja: Anda dapat mencari, memfilter status (Draft/Final), dan membuka tautan arsip dokumen kegiatan termasuk dokumen yang masih Draft.</p>
 <?php endif; ?>
 
 <?php if ($canManage): ?>
@@ -49,51 +49,33 @@
 </section>
 <?php endif; ?>
 
-<form class="filter" method="get" action="<?= BASE_URL ?>/index.php">
+<h2 id="daftar-dokumen">Daftar Arsip Dokumen</h2>
+<form class="filter" method="get" action="<?= BASE_URL ?>/index.php#daftar-dokumen">
   <input type="hidden" name="url" value="dokumen/index">
-  <input name="q" placeholder="Cari nama dokumen, proker, divisi..." value="<?= $this->e($_GET['q'] ?? '') ?>">
-  <input name="jenis" placeholder="Jenis dokumen" value="<?= $this->e($_GET['jenis'] ?? '') ?>">
+  <input name="q" placeholder="Cari nama dokumen, proker, divisi..." value="<?= $this->e($filterQ) ?>">
+  <input name="jenis" placeholder="Jenis dokumen" value="<?= $this->e($filterJenis) ?>">
+  <select name="status">
+    <option value="">Semua Status</option>
+    <option value="Draft" <?= $filterStatus === 'Draft' ? 'selected' : '' ?>>Draft</option>
+    <option value="Final" <?= $filterStatus === 'Final' ? 'selected' : '' ?>>Final</option>
+  </select>
+  <select name="periode">
+    <option value="">Semua Periode</option>
+    <?php foreach ($periods as $p): ?>
+      <option value="<?= $this->e($p) ?>" <?= $filterPeriode === $p ? 'selected' : '' ?>>
+        <?= $this->e($p) ?>
+      </option>
+    <?php endforeach; ?>
+  </select>
+  <select name="sort">
+    <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Urutkan: Terbaru</option>
+    <option value="az" <?= $sort === 'az' ? 'selected' : '' ?>>Urutkan: A - Z</option>
+    <option value="za" <?= $sort === 'za' ? 'selected' : '' ?>>Urutkan: Z - A</option>
+  </select>
   <button class="btn secondary" type="submit">Cari / Filter</button>
+  <a class="btn secondary" href="<?= BASE_URL ?>/index.php?url=dokumen/index#daftar-dokumen">Reset</a>
 </form>
 
-<div class="table-wrap">
-  <table>
-    <thead>
-      <tr>
-        <th>Nama Dokumen</th>
-        <th>Program Kerja</th>
-        <th>Divisi</th>
-        <th>Jenis</th>
-        <th>Tanggal</th>
-        <th>Status</th>
-        <th>Drive</th>
-        <?php if ($canManage): ?><th>Aksi</th><?php endif; ?>
-      </tr>
-    </thead>
-    <tbody>
-      <?php foreach ($rows as $r): ?>
-        <tr>
-          <td><?= $this->e($r['nama_dokumen']) ?></td>
-          <td><?= $this->e($r['nama_proker']) ?></td>
-          <td><?= $this->e($r['nama_divisi']) ?></td>
-          <td><?= $this->e($r['jenis_dokumen']) ?></td>
-          <td><?= $this->e($r['tanggal_dokumen'] ?? '-') ?></td>
-          <td><span class="pill"><?= $this->e($r['status_dokumen']) ?></span></td>
-          <td><a target="_blank" rel="noopener noreferrer" href="<?= $this->e($r['tautan_drive']) ?>">Buka Drive</a></td>
-          <?php if ($canManage): ?>
-            <td class="actions-cell">
-              <a class="btn small" href="<?= BASE_URL ?>/index.php?url=dokumen/index&amp;edit=<?= (int)$r['id_dokumen'] ?>#form-dokumen">Edit</a>
-              <form method="post" action="<?= BASE_URL ?>/index.php?url=dokumen/delete" class="inline-form" onsubmit="return confirm('Hapus metadata dokumen?')">
-                <input type="hidden" name="id" value="<?= (int)$r['id_dokumen'] ?>">
-                <button class="btn small danger" type="submit">Hapus</button>
-              </form>
-            </td>
-          <?php endif; ?>
-        </tr>
-      <?php endforeach; ?>
-      <?php if (!$rows): ?>
-        <tr><td colspan="<?= $canManage ? 8 : 7 ?>">Belum ada arsip dokumen.</td></tr>
-      <?php endif; ?>
-    </tbody>
-  </table>
+<div id="dokumen-list-container">
+  <?php require __DIR__ . '/_list.php'; ?>
 </div>

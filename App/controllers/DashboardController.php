@@ -1,25 +1,32 @@
 <?php
 class DashboardController extends BaseController {
     public function index(): void {
-        $this->requireRole(['kepala_departemen', 'kepala_divisi']);
+        $this->requireRole(['kepala_departemen', 'kepala_divisi', 'pengurus']);
         $model = new Dashboard();
+        $periods = $model->availablePeriods();
+        $selectedPeriode = $model->resolveSelectedPeriode($_GET['periode'] ?? null, $periods);
+        $sortDok = $this->normalizeSort((string)($_GET['sort_dok'] ?? 'newest'), ['newest', 'az', 'za'], 'newest');
 
-        $periodes = $model->availablePeriodes();
-        $selectedPeriode = $periodes[0]; // Otomatis memilih periode terbaru (2026/2027)
+        $pageProker = max(1, (int)($_GET['p_proker'] ?? 1));
+        $pageDraft = max(1, (int)($_GET['p_draft'] ?? 1));
+        $pageDok = max(1, (int)($_GET['p_dok'] ?? 1));
+        $pageRapat = max(1, (int)($_GET['p_rapat'] ?? 1));
 
-        if (!empty($_GET['periode'])) {
-            $requested = trim($_GET['periode']);
-            if (preg_match('/^\d{4}\/\d{4}$/', $requested) && in_array($requested, $periodes, true)) {
-                $selectedPeriode = $requested;
-            }
-        }
-
-        $this->render('dashboard/index', [
-            'title'           => 'Dashboard',
-            'periodes'        => $periodes,
+        $data = [
+            'title' => 'Dashboard',
+            'periods' => $periods,
             'selectedPeriode' => $selectedPeriode,
-            'summary'         => $model->summary($selectedPeriode),
-            'rows'            => $model->completeness($selectedPeriode),
-        ]);
+            'sortDok' => $sortDok,
+            'summary' => $model->summary($selectedPeriode),
+            'prokerPage' => $model->prokerList($selectedPeriode, 5, $pageProker),
+            'draftPage' => $model->draftDocuments($selectedPeriode, 5, $pageDraft),
+            'completenessPage' => $model->completeness($selectedPeriode, 5, $pageDok, $sortDok),
+            'rapatPage' => $model->rapatList($selectedPeriode, 5, $pageRapat),
+            'divisiRows' => $model->divisiOverview($selectedPeriode),
+            'isPengurus' => $this->userRole() === 'pengurus',
+            'canManagePengurus' => $this->hasRole(['kepala_departemen']),
+        ];
+
+        $this->render('dashboard/index', $data);
     }
 }

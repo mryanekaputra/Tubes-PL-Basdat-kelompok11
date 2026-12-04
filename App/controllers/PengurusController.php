@@ -24,6 +24,7 @@ class PengurusController extends BaseController {
         $params = [];
         $q = trim((string)($_GET['q'] ?? ''));
         $filterDivisi = trim((string)($_GET['divisi'] ?? ''));
+        $sort = $this->normalizeSort((string)($_GET['sort'] ?? 'default'), ['default', 'az', 'za'], 'default');
 
         if ($q !== '') {
             $sql .= " AND (nama_pengurus LIKE ? OR nim LIKE ? OR jabatan LIKE ? OR nama_divisi LIKE ? OR username LIKE ?)";
@@ -33,15 +34,22 @@ class PengurusController extends BaseController {
         if ($filterDivisi !== '') {
             if ($filterDivisi === 'none') {
                 $sql .= " AND id_divisi IS NULL";
-            } else {
+            } elseif (ctype_digit($filterDivisi)) {
                 $sql .= " AND id_divisi = ?";
                 $params[] = (int)$filterDivisi;
             }
         }
 
-        $sql .= " ORDER BY (nama_divisi IS NULL) ASC, nama_divisi ASC, id_pengurus DESC";
+        $orderMap = [
+            'az' => '(nama_pengurus IS NULL) ASC, nama_pengurus ASC, nama_divisi ASC',
+            'za' => '(nama_pengurus IS NULL) ASC, nama_pengurus DESC, nama_divisi DESC',
+            'default' => '(nama_divisi IS NULL) ASC, nama_divisi ASC, id_pengurus DESC',
+        ];
+        $sql .= " ORDER BY " . $orderMap[$sort];
+
         $stmt = $db->prepare($sql);
         $stmt->execute($params);
+        $rows = $stmt->fetchAll();
 
         $editPengurus = null;
         if (!empty($_GET['edit_pengurus'])) {
@@ -64,21 +72,25 @@ class PengurusController extends BaseController {
 
         $this->render('pengurus/index', [
             'title' => 'Pengurus & Divisi',
-            'rows' => $stmt->fetchAll(),
+            'rows' => $rows,
             'divisi' => (new Divisi())->all(),
             'roles' => User::ROLES,
             'editPengurus' => $editPengurus,
             'editDivisi' => $editDivisi,
+            'filterQ' => $q,
+            'filterDivisi' => $filterDivisi,
+            'sort' => $sort,
         ]);
     }
 
     public function store(): void {
         $this->requireRole(['kepala_departemen']);
+        $rawDivisi = $this->inputString('id_divisi');
         $data = [
             'nama_pengurus' => $this->inputString('nama_pengurus'),
             'nim' => $this->inputString('nim'),
             'jabatan' => $this->inputString('jabatan'),
-            'id_divisi' => $this->inputString('id_divisi') !== '' ? (int)$this->inputString('id_divisi') : null,
+            'id_divisi' => $rawDivisi !== '' ? (int)$rawDivisi : null,
             'status_aktif' => $this->inputString('status_aktif', 'Aktif'),
         ];
         $username = $this->inputString('username');
@@ -87,10 +99,13 @@ class PengurusController extends BaseController {
 
         $v = (new Validator())
             ->required($data, ['nama_pengurus', 'nim', 'jabatan'])
+            ->notNegativeString($data, ['nim'])
             ->inList($data, 'status_aktif', ['Aktif', 'Tidak Aktif']);
 
-        if (!$v->valid()) {
-            $_SESSION['flash'] = implode(' ', $v->errors());
+        if (!$v->valid() || ($data['id_divisi'] !== null && $data['id_divisi'] <= 0)) {
+            $_SESSION['flash'] = ($data['id_divisi'] !== null && $data['id_divisi'] <= 0)
+                ? 'Divisi tidak valid.'
+                : implode(' ', $v->errors());
             $this->redirect('pengurus/index');
         }
 
@@ -124,11 +139,12 @@ class PengurusController extends BaseController {
     public function update(): void {
         $this->requireRole(['kepala_departemen']);
         $idPengurus = (int)$this->input('id_pengurus');
+        $rawDivisi = $this->inputString('id_divisi');
         $data = [
             'nama_pengurus' => $this->inputString('nama_pengurus'),
             'nim' => $this->inputString('nim'),
             'jabatan' => $this->inputString('jabatan'),
-            'id_divisi' => $this->inputString('id_divisi') !== '' ? (int)$this->inputString('id_divisi') : null,
+            'id_divisi' => $rawDivisi !== '' ? (int)$rawDivisi : null,
             'status_aktif' => $this->inputString('status_aktif', 'Aktif'),
         ];
         $username = $this->inputString('username');
@@ -137,10 +153,13 @@ class PengurusController extends BaseController {
 
         $v = (new Validator())
             ->required($data, ['nama_pengurus', 'nim', 'jabatan'])
+            ->notNegativeString($data, ['nim'])
             ->inList($data, 'status_aktif', ['Aktif', 'Tidak Aktif']);
 
-        if ($idPengurus <= 0 || !$v->valid()) {
-            $_SESSION['flash'] = $idPengurus <= 0 ? 'Data pengurus tidak valid.' : implode(' ', $v->errors());
+        if ($idPengurus <= 0 || !$v->valid() || ($data['id_divisi'] !== null && $data['id_divisi'] <= 0)) {
+            $_SESSION['flash'] = ($idPengurus <= 0 || ($data['id_divisi'] !== null && $data['id_divisi'] <= 0))
+                ? 'Data pengurus atau divisi tidak valid.'
+                : implode(' ', $v->errors());
             $this->redirect('pengurus/index');
         }
 

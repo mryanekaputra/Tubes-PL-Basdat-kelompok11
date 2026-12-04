@@ -1,7 +1,7 @@
 <?php
 class Router {
     public function dispatch(): void {
-        $defaultRoute = (($_SESSION['user']['role'] ?? '') === 'pengurus') ? 'proker/index' : 'dashboard/index';
+        $defaultRoute = 'dashboard/index';
         $url = trim($_GET['url'] ?? $defaultRoute, '/');
         $parts = explode('/', $url);
         $controllerName = ucfirst($parts[0] ?: 'dashboard') . 'Controller';

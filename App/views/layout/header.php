@@ -22,14 +22,10 @@
   $activeSection = explode('/', $currentUrl)[0] ?? 'dashboard';
 ?>
 <nav class="nav">
-  <?php if ($this->hasRole(['kepala_departemen', 'kepala_divisi'])): ?>
-    <a class="<?= $activeSection === 'dashboard' ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php?url=dashboard/index">Dashboard</a>
-  <?php endif; ?>
+  <a class="<?= $activeSection === 'dashboard' ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php?url=dashboard/index">Dashboard</a>
   <a class="<?= $activeSection === 'proker' ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php?url=proker/index">Program Kerja</a>
   <a class="<?= $activeSection === 'dokumen' ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php?url=dokumen/index">Arsip Dokumen</a>
-  <?php if ($this->hasRole(['kepala_departemen', 'kepala_divisi'])): ?>
-    <a class="<?= $activeSection === 'rapat' ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php?url=rapat/index">Rapat</a>
-  <?php endif; ?>
+  <a class="<?= $activeSection === 'rapat' ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php?url=rapat/index">Rapat</a>
   <?php if ($this->hasRole(['kepala_departemen'])): ?>
     <a class="<?= ($activeSection === 'pengurus' || $activeSection === 'divisi') ? 'active' : '' ?>" href="<?= BASE_URL ?>/index.php?url=pengurus/index">Pengurus &amp; Divisi</a>
   <?php endif; ?>

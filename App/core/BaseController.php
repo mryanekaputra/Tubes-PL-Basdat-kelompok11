@@ -7,10 +7,17 @@ class BaseController {
         require __DIR__ . '/../views/layout/footer.php';
     }
 
-    protected function redirect(string $path, array $query = []): never {
+    protected function normalizeSort(string $sort, array $allowed, string $default): string {
+        return in_array($sort, $allowed, true) ? $sort : $default;
+    }
+
+    protected function redirect(string $path, array $query = [], string $fragment = ''): never {
         $url = BASE_URL . '/index.php?url=' . urlencode($path);
         if ($query) {
             $url .= '&' . http_build_query($query);
+        }
+        if ($fragment !== '') {
+            $url .= '#' . ltrim($fragment, '#');
         }
         header('Location: ' . $url);
         exit;
@@ -33,7 +40,7 @@ class BaseController {
     }
 
     public function homeRoute(): string {
-        return $this->userRole() === 'pengurus' ? 'proker/index' : 'dashboard/index';
+        return 'dashboard/index';
     }
 
     protected function requireLogin(): void {

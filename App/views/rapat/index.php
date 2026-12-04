@@ -1,18 +1,32 @@
 <h1>Rapat Koordinasi</h1>
+<?php if (!$canManage): ?>
+  <p class="muted">Mode baca saja: Anda dapat melihat, mencari, dan mengurutkan jadwal rapat serta hasil keputusannya.</p>
+<?php endif; ?>
+
+<?php if ($canManage): ?>
 <section class="card" id="form-rapat">
   <h2><?= $editRapat ? 'Edit Catatan Rapat' : 'Catat Rapat' ?></h2>
   <?php
+    $nowFormatted = date('Y-m-d\TH:i');
     $tanggalValue = '';
+    $enforceMinNow = true;
     if (!empty($editRapat['tanggal_rapat'])) {
-        $tanggalValue = date('Y-m-d\TH:i', strtotime($editRapat['tanggal_rapat']));
+        $ts = strtotime($editRapat['tanggal_rapat']);
+        $tanggalValue = date('Y-m-d\TH:i', $ts);
+        if ($ts < strtotime(date('Y-m-d H:i:00'))) {
+            $enforceMinNow = false;
+        }
     }
   ?>
+  <p class="muted small-text">Penjadwalan rapat hanya dapat dibuat untuk waktu sekarang atau selanjutnya (tidak bisa memilih waktu yang sudah lewat).</p>
   <form method="post" action="<?= BASE_URL ?>/index.php?url=<?= $editRapat ? 'rapat/update' : 'rapat/store' ?>" class="form-grid">
     <?php if ($editRapat): ?>
       <input type="hidden" name="id_rapat" value="<?= (int)$editRapat['id_rapat'] ?>">
     <?php endif; ?>
     <label>Tanggal dan Waktu
-      <input type="datetime-local" name="tanggal_rapat" required value="<?= $this->e($tanggalValue) ?>">
+      <input type="datetime-local" name="tanggal_rapat" required
+        <?= $enforceMinNow ? 'min="' . $this->e($nowFormatted) . '"' : '' ?>
+        value="<?= $this->e($tanggalValue) ?>">
     </label>
     <label>Program Kerja (opsional)
       <select name="id_proker">
@@ -41,40 +55,36 @@
     </div>
   </form>
 </section>
+<?php endif; ?>
 
-<h2>Riwayat Rapat</h2>
-<div class="table-wrap">
-  <table>
-    <thead>
-      <tr>
-        <th>Tanggal</th>
-        <th>Program Kerja</th>
-        <th>Agenda</th>
-        <th>Media</th>
-        <th>Hasil Keputusan</th>
-        <th>Aksi</th>
-      </tr>
-    </thead>
-    <tbody>
-      <?php foreach ($rows as $r): ?>
-        <tr>
-          <td><?= $this->e($r['tanggal_rapat']) ?></td>
-          <td><?= $this->e($r['nama_proker'] ?? 'Rapat Umum') ?></td>
-          <td><?= nl2br($this->e($r['agenda'])) ?></td>
-          <td><?= $this->e($r['media_rapat'] ?? '-') ?></td>
-          <td><?= nl2br($this->e($r['hasil_keputusan'] ?? '-')) ?></td>
-          <td class="actions-cell">
-            <a class="btn small" href="<?= BASE_URL ?>/index.php?url=rapat/index&amp;edit=<?= (int)$r['id_rapat'] ?>#form-rapat">Edit</a>
-            <form method="post" action="<?= BASE_URL ?>/index.php?url=rapat/delete" class="inline-form" onsubmit="return confirm('Hapus rapat?')">
-              <input type="hidden" name="id" value="<?= (int)$r['id_rapat'] ?>">
-              <button class="btn small danger" type="submit">Hapus</button>
-            </form>
-          </td>
-        </tr>
-      <?php endforeach; ?>
-      <?php if (!$rows): ?>
-        <tr><td colspan="6">Belum ada riwayat rapat.</td></tr>
-      <?php endif; ?>
-    </tbody>
-  </table>
+<h2 id="daftar-rapat">Riwayat &amp; Jadwal Rapat</h2>
+<form class="filter" method="get" action="<?= BASE_URL ?>/index.php#daftar-rapat">
+  <input type="hidden" name="url" value="rapat/index">
+  <input name="q" placeholder="Cari agenda, keputusan, media, proker..." value="<?= $this->e($filterQ) ?>">
+  <select name="id_proker">
+    <option value="">Semua Program Kerja</option>
+    <option value="umum" <?= $filterProker === 'umum' ? 'selected' : '' ?>>Rapat Umum</option>
+    <?php foreach ($proker as $p): ?>
+      <option value="<?= (int)$p['id_proker'] ?>" <?= $filterProker === (string)$p['id_proker'] ? 'selected' : '' ?>>
+        <?= $this->e($p['nama_proker']) ?>
+      </option>
+    <?php endforeach; ?>
+  </select>
+  <select name="keputusan">
+    <option value="">Semua Status Keputusan</option>
+    <option value="ada" <?= $filterKeputusan === 'ada' ? 'selected' : '' ?>>Sudah Ada Keputusan</option>
+    <option value="kosong" <?= $filterKeputusan === 'kosong' ? 'selected' : '' ?>>Belum Ada Keputusan</option>
+  </select>
+  <select name="sort">
+    <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Urutkan: Tanggal Terbaru</option>
+    <option value="oldest" <?= $sort === 'oldest' ? 'selected' : '' ?>>Urutkan: Tanggal Terlama</option>
+    <option value="az" <?= $sort === 'az' ? 'selected' : '' ?>>Urutkan: Agenda A - Z</option>
+    <option value="za" <?= $sort === 'za' ? 'selected' : '' ?>>Urutkan: Agenda Z - A</option>
+  </select>
+  <button class="btn secondary" type="submit">Cari / Filter</button>
+  <a class="btn secondary" href="<?= BASE_URL ?>/index.php?url=rapat/index#daftar-rapat">Reset</a>
+</form>
+
+<div id="rapat-list-container">
+  <?php require __DIR__ . '/_list.php'; ?>
 </div>
