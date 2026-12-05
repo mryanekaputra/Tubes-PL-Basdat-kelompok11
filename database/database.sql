@@ -104,3 +104,61 @@ AND NOT EXISTS (
   SELECT 1 FROM users WHERE username = 'Super Admin'
 );
 
+
+-- ==========================================
+-- DATA DUMMY PENGURUS
+-- ==========================================
+
+INSERT INTO pengurus (id_divisi, nama_pengurus, nim, jabatan, status_aktif)
+SELECT d.id_divisi, x.nama, x.nim, x.jabatan, 'Aktif'
+FROM divisi d
+JOIN (
+    SELECT 'Keterampilan Internal' AS divisi, 'Andi Pratama' AS nama, '10251032' AS nim, 'Kepala Divisi' AS jabatan
+    UNION ALL SELECT 'Keterampilan Internal', 'Budi Santoso', '10251067', 'Staff'
+    UNION ALL SELECT 'Keterampilan Internal', 'Citra Amelia', '10261021', 'Staff'
+    UNION ALL SELECT 'Keterampilan Internal', 'Dimas Saputra', '10261045', 'Staff'
+
+    UNION ALL SELECT 'Harmonisasi Internal', 'Rizky Ramadhan', '10251076', 'Kepala Divisi'
+    UNION ALL SELECT 'Harmonisasi Internal', 'Nadia Putri', '10251091', 'Staff'
+    UNION ALL SELECT 'Harmonisasi Internal', 'Fajar Maulana', '10261013', 'Staff'
+    UNION ALL SELECT 'Harmonisasi Internal', 'Salsa Aprilia', '10261038', 'Staff'
+
+    UNION ALL SELECT 'Hubungan Internal', 'Reza Firmansyah', '10251054', 'Kepala Divisi'
+    UNION ALL SELECT 'Hubungan Internal', 'Dewi Anggraini', '10251083', 'Staff'
+    UNION ALL SELECT 'Hubungan Internal', 'Rafi Kurniawan', '10261029', 'Staff'
+    UNION ALL SELECT 'Hubungan Internal', 'Intan Permata', '10261057', 'Staff'
+
+    UNION ALL SELECT 'Kajian Internal', 'Arif Setiawan', '10251041', 'Kepala Divisi'
+    UNION ALL SELECT 'Kajian Internal', 'Maya Lestari', '10251095', 'Staff'
+    UNION ALL SELECT 'Kajian Internal', 'Ilham Akbar', '10261017', 'Staff'
+    UNION ALL SELECT 'Kajian Internal', 'Putri Maharani', '10261062', 'Staff'
+) AS x ON d.nama_divisi = x.divisi
+WHERE NOT EXISTS (
+    SELECT 1 FROM pengurus p WHERE p.nim = x.nim
+);
+
+
+-- ==========================================
+-- DATA AKUN LOGIN
+-- USERNAME = NIM
+-- ==========================================
+
+INSERT INTO users (id_pengurus, username, password_hash, role)
+SELECT
+    p.id_pengurus,
+    p.nim,
+    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+    CASE
+        WHEN p.jabatan = 'Kepala Divisi' THEN 'kepala_divisi'
+        ELSE 'pengurus'
+    END
+FROM pengurus p
+WHERE p.nim IN (
+    '10251032', '10251067', '10261021', '10261045',
+    '10251076', '10251091', '10261013', '10261038',
+    '10251054', '10251083', '10261029', '10261057',
+    '10251041', '10251095', '10261017', '10261062'
+)
+AND NOT EXISTS (
+    SELECT 1 FROM users u WHERE u.id_pengurus = p.id_pengurus
+);
