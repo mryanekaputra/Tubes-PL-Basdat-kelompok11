@@ -105,10 +105,6 @@ AND NOT EXISTS (
 );
 
 
--- ==========================================
--- DATA DUMMY PENGURUS
--- ==========================================
-
 INSERT INTO pengurus (id_divisi, nama_pengurus, nim, jabatan, status_aktif)
 SELECT d.id_divisi, x.nama, x.nim, x.jabatan, 'Aktif'
 FROM divisi d
@@ -138,10 +134,6 @@ WHERE NOT EXISTS (
 );
 
 
--- ==========================================
--- DATA AKUN LOGIN
--- USERNAME = NIM
--- ==========================================
 
 INSERT INTO users (id_pengurus, username, password_hash, role)
 SELECT
