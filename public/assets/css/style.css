@@ -843,7 +843,7 @@ body:has(.login) .container { max-width: 470px; margin: 58px auto; min-height: a
     display: block;
     height: 88px;
     margin: 0 auto 20px;
-    background: url("../img/logo-hmsi.png") no-repeat 38% center / 78px 78px,
+    background: url("../img/logo-hmsi.png") no-repeat 40% center / 110px 110px,
                 url("../img/logo-dagri.png") no-repeat 62% center / 78px 78px;
 }
 .login h1 { text-align: center; font-size: 25px; }
